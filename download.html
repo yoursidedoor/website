@@ -273,7 +273,8 @@
   <!-- Pass the visitor's channel (utm_*) through to Stripe so each trial shows where it came from.
        Every Stripe link also gets a client_reference_id that records the click, in the form
        cta_<device>_<page>_<link number>_<utm_source>_<utm_content>_<utm_medium>_<utm_campaign>
-       (device: m = phone or tablet, d = desktop; "none" when a value is missing). Opening a Stripe link creates
+       (device: m = phone or tablet, d = desktop; "none" when a value is missing), then, after an ad click,
+       __<gclid|gbraid|wbraid>-<click id> (the relay counts a trial it starts as a Google Ads conversion). Opening a Stripe link creates
        a Checkout Session, so every click shows up in Stripe, including people who never finish checkout. -->
   <script>
   (function () {
@@ -284,15 +285,38 @@
     });
     try { if (keep.length) sessionStorage.setItem("sd_utm", keep.join("&")); else keep = (sessionStorage.getItem("sd_utm") || "").split("&").filter(Boolean); } catch (e) {}
     keep.forEach(function (kv) { var i = kv.indexOf("="); u[kv.slice(0, i)] = kv.slice(i + 1); });
+    // The Google click ID: gclid, or gbraid / wbraid on iOS, from the landing URL, kept for the visit
+    // like the utm values; else the one Google's Conversion Linker keeps in the _gcl_aw cookie.
+    var CLICK = /^(gclid|gbraid|wbraid)-[A-Za-z0-9_-]{1,150}$/, click = "";
+    ["gclid", "gbraid", "wbraid"].some(function (k) { var v = k + "-" + (q.get(k) || ""); if (CLICK.test(v)) click = v; return !!click; });
+    try { if (click) sessionStorage.setItem("sd_click", click); else click = sessionStorage.getItem("sd_click") || ""; } catch (e) {}
+    if (!CLICK.test(click)) {
+      try { var aw = /(?:^|;\s*)_gcl_aw=([^;]+)/.exec(document.cookie);
+        click = aw ? "gclid-" + decodeURIComponent(aw[1]).split(".").slice(2).join(".") : ""; } catch (e) { click = ""; }
+      if (!CLICK.test(click)) click = "";
+    }
     var ua = navigator.userAgent || "";
     var dev = ((navigator.userAgentData && navigator.userAgentData.mobile) || /Mobi|Android|iPhone|iPad|iPod/i.test(ua) ||
       (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua))) ? "m" : "d";
     function part(v, n) { return clean(v, n).replace(/_/g, "-") || "none"; }
     var page = clean(location.pathname.replace(/^\/+|\.html$/g, ""), 30) || "index";
+    // The click ID goes last, after "__" (the eight parts never hold "__"). The whole stays within Stripe's
+    // 200 characters: the utm parts are cut first (campaign, content, medium, then source, never below one
+    // character), never the click ID; when it still does not fit, the click ID is left out.
+    function reference(link) {
+      var w = { source: 40, content: 60, medium: 30, campaign: 50 };
+      function build() {
+        return ["cta", dev, part(page, 30), link, part(u.utm_source, w.source), part(u.utm_content, w.content),
+          part(u.utm_medium, w.medium), part(u.utm_campaign, w.campaign)].join("_");
+      }
+      var plain = build().slice(0, 200), tail = click ? "__" + click : "", room = 200 - tail.length;
+      if (!tail) return plain;
+      ["campaign", "content", "medium", "source"].forEach(function (k) { while (w[k] > 1 && build().length > room) w[k]--; });
+      return build().length <= room ? build() + tail : plain;
+    }
     var links = document.querySelectorAll('a[href^="https://buy.stripe.com/"]');
     for (var n = 0; n < links.length; n++) {
-      var ref = ["cta", dev, part(page, 30), n + 1, part(u.utm_source, 40), part(u.utm_content, 60),
-        part(u.utm_medium, 30), part(u.utm_campaign, 50)].join("_").slice(0, 200);
+      var ref = reference(n + 1);
       links[n].href += (links[n].href.indexOf("?") === -1 ? "?" : "&") + (keep.length ? keep.join("&") + "&" : "") + "client_reference_id=" + ref;
     }
   })();
