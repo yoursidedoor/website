@@ -32,6 +32,46 @@
 </style>
 </head>
 <body>
+<!-- Launch offer banner (2026-11-30): hidden until the relay's /offer/status answers {"open": true};
+     any error, timeout or false keeps it hidden, so it goes away on its own after Dec 14. -->
+<style>
+  .offer-banner { position: relative; margin: 0; padding: 9px 48px 9px 16px; background: var(--ink, #1c1a17); color: var(--bg, #f6f3ee);
+    font: 500 14px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; }
+  .offer-banner[hidden] { display: none; }
+  @media (max-width: 480px) { .offer-banner { padding: 7px 40px 7px 12px; font-size: 12.5px; line-height: 1.35; } .offer-banner button { right: 2px; } }
+  .offer-banner p { margin: 0; color: inherit; }
+  .offer-banner a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+  .offer-banner button { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 36px; height: 36px;
+    border: 0; background: none; color: inherit; font: 400 22px/1 system-ui, sans-serif; cursor: pointer; }
+</style>
+<div class="offer-banner" id="offer-banner" hidden>
+  <p>Install and activate Yoursidedoor by Dec 14 and your free trial is 45 days instead of 14. <a href="https://buy.stripe.com/fZu7sM0004Gy9yq1jMeIw00" data-offer-link>Start free trial</a></p>
+  <button type="button" aria-label="Close">&times;</button>
+</div>
+<script>
+(function () {
+  var banner = document.getElementById("offer-banner");
+  if (!banner) return;
+  try { if (sessionStorage.getItem("sd_offer_closed")) return; } catch (e) {}
+  banner.querySelector("button").addEventListener("click", function () {
+    banner.hidden = true;
+    try { sessionStorage.setItem("sd_offer_closed", "1"); } catch (e) {}
+  });
+  // Shown at once on later pages of the visit when the last answer was open (no jump), then checked again.
+  try { if (sessionStorage.getItem("sd_offer_open") === "1") banner.hidden = false; } catch (e) {}
+  function answer(open) {
+    banner.hidden = !open;
+    try { sessionStorage.setItem("sd_offer_open", open ? "1" : "0"); } catch (e) {}
+  }
+  if (!window.fetch) return answer(false);
+  var settled = false;
+  setTimeout(function () { if (!settled) { settled = true; answer(false); } }, 4000);
+  fetch("https://yoursidedoor-relay.fly.dev/offer/status", { credentials: "omit" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) { if (!settled) { settled = true; answer(!!d && d.open === true); } })
+    .catch(function () { if (!settled) { settled = true; answer(false); } });
+})();
+</script>
 <div class="wrap">
   <h1>You're in. Welcome to Your Sidedoor.</h1>
   <p>Thanks for starting your trial. Your 14-day free trial has begun, and you won't be charged until it ends.</p>
@@ -46,5 +86,59 @@
   <p>Questions? <a href="mailto:support@yoursidedoor.com">support@yoursidedoor.com</a></p>
   <p><small><a href="/">Back to yoursidedoor.com</a></small></p>
 </div>
+  <!-- Pass the visitor's channel (utm_*) through to Stripe so each trial shows where it came from.
+       Every Stripe link also gets a client_reference_id that records the click, in the form
+       cta_<device>_<page>_<link number>_<utm_source>_<utm_content>_<utm_medium>_<utm_campaign>
+       (device: m = phone or tablet, d = desktop; "none" when a value is missing), then, after an ad click,
+       __<gclid|gbraid|wbraid>-<click id> (the relay counts a trial it starts as a Google Ads conversion). Opening a Stripe link creates
+       a Checkout Session, so every click shows up in Stripe, including people who never finish checkout. -->
+  <script>
+  (function () {
+    var q = new URLSearchParams(location.search), keep = [], u = {};
+    function clean(v, n) { return String(v || "").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, n); }
+    ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(function (k) {
+      var v = clean(q.get(k), 150); if (v) keep.push(k + "=" + v);
+    });
+    try { if (keep.length) sessionStorage.setItem("sd_utm", keep.join("&")); else keep = (sessionStorage.getItem("sd_utm") || "").split("&").filter(Boolean); } catch (e) {}
+    keep.forEach(function (kv) { var i = kv.indexOf("="); u[kv.slice(0, i)] = kv.slice(i + 1); });
+    // The Google click ID: gclid, or gbraid / wbraid on iOS, from the landing URL, kept for the visit
+    // like the utm values; else the one Google's Conversion Linker keeps in the _gcl_aw cookie.
+    var CLICK = /^(gclid|gbraid|wbraid)-[A-Za-z0-9_-]{1,150}$/, click = "";
+    ["gclid", "gbraid", "wbraid"].some(function (k) { var v = k + "-" + (q.get(k) || ""); if (CLICK.test(v)) click = v; return !!click; });
+    try { if (click) sessionStorage.setItem("sd_click", click); else click = sessionStorage.getItem("sd_click") || ""; } catch (e) {}
+    if (!CLICK.test(click)) {
+      try { var aw = /(?:^|;\s*)_gcl_aw=([^;]+)/.exec(document.cookie);
+        click = aw ? "gclid-" + decodeURIComponent(aw[1]).split(".").slice(2).join(".") : ""; } catch (e) { click = ""; }
+      if (!CLICK.test(click)) click = "";
+    }
+    var ua = navigator.userAgent || "";
+    var dev = ((navigator.userAgentData && navigator.userAgentData.mobile) || /Mobi|Android|iPhone|iPad|iPod/i.test(ua) ||
+      (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua))) ? "m" : "d";
+    function part(v, n) { return clean(v, n).replace(/_/g, "-") || "none"; }
+    var page = clean(location.pathname.replace(/^\/+|\.html$/g, ""), 30) || "index";
+    // The click ID goes last, after "__" (the eight parts never hold "__"). The whole stays within Stripe's
+    // 200 characters: the utm parts are cut first (campaign, content, medium, then source, never below one
+    // character), never the click ID; when it still does not fit, the click ID is left out.
+    function reference(link) {
+      var w = { source: 40, content: 60, medium: 30, campaign: 50 };
+      function build() {
+        return ["cta", dev, part(page, 30), link, part(u.utm_source, w.source), part(u.utm_content, w.content),
+          part(u.utm_medium, w.medium), part(u.utm_campaign, w.campaign)].join("_");
+      }
+      var plain = build().slice(0, 200), tail = click ? "__" + click : "", room = 200 - tail.length;
+      if (!tail) return plain;
+      ["campaign", "content", "medium", "source"].forEach(function (k) { while (w[k] > 1 && build().length > room) w[k]--; });
+      return build().length <= room ? build() + tail : plain;
+    }
+    // The offer banner's link (data-offer-link) is link 9, outside the numbered buttons, so their numbers stay.
+    var offerLink = document.querySelector("a[data-offer-link]");
+    if (offerLink) offerLink.href += (offerLink.href.indexOf("?") === -1 ? "?" : "&") + (keep.length ? keep.join("&") + "&" : "") + "client_reference_id=" + reference(9);
+    var links = document.querySelectorAll('a[href^="https://buy.stripe.com/"]:not([data-offer-link])');
+    for (var n = 0; n < links.length; n++) {
+      var ref = reference(n + 1);
+      links[n].href += (links[n].href.indexOf("?") === -1 ? "?" : "&") + (keep.length ? keep.join("&") + "&" : "") + "client_reference_id=" + ref;
+    }
+  })();
+  </script>
 </body>
 </html>

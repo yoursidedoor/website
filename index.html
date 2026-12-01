@@ -332,6 +332,46 @@
 </style>
 </head>
 <body>
+<!-- Launch offer banner (2026-11-30): hidden until the relay's /offer/status answers {"open": true};
+     any error, timeout or false keeps it hidden, so it goes away on its own after Dec 14. -->
+<style>
+  .offer-banner { position: relative; margin: 0; padding: 9px 48px 9px 16px; background: var(--ink, #1c1a17); color: var(--bg, #f6f3ee);
+    font: 500 14px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; }
+  .offer-banner[hidden] { display: none; }
+  @media (max-width: 480px) { .offer-banner { padding: 7px 40px 7px 12px; font-size: 12.5px; line-height: 1.35; } .offer-banner button { right: 2px; } }
+  .offer-banner p { margin: 0; color: inherit; }
+  .offer-banner a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+  .offer-banner button { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 36px; height: 36px;
+    border: 0; background: none; color: inherit; font: 400 22px/1 system-ui, sans-serif; cursor: pointer; }
+</style>
+<div class="offer-banner" id="offer-banner" hidden>
+  <p>Install and activate Yoursidedoor by Dec 14 and your free trial is 45 days instead of 14. <a href="https://buy.stripe.com/fZu7sM0004Gy9yq1jMeIw00" data-offer-link>Start free trial</a></p>
+  <button type="button" aria-label="Close">&times;</button>
+</div>
+<script>
+(function () {
+  var banner = document.getElementById("offer-banner");
+  if (!banner) return;
+  try { if (sessionStorage.getItem("sd_offer_closed")) return; } catch (e) {}
+  banner.querySelector("button").addEventListener("click", function () {
+    banner.hidden = true;
+    try { sessionStorage.setItem("sd_offer_closed", "1"); } catch (e) {}
+  });
+  // Shown at once on later pages of the visit when the last answer was open (no jump), then checked again.
+  try { if (sessionStorage.getItem("sd_offer_open") === "1") banner.hidden = false; } catch (e) {}
+  function answer(open) {
+    banner.hidden = !open;
+    try { sessionStorage.setItem("sd_offer_open", open ? "1" : "0"); } catch (e) {}
+  }
+  if (!window.fetch) return answer(false);
+  var settled = false;
+  setTimeout(function () { if (!settled) { settled = true; answer(false); } }, 4000);
+  fetch("https://yoursidedoor-relay.fly.dev/offer/status", { credentials: "omit" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) { if (!settled) { settled = true; answer(!!d && d.open === true); } })
+    .catch(function () { if (!settled) { settled = true; answer(false); } });
+})();
+</script>
 <div class="wrap">
   <header>
     <a class="brand" href="/" aria-label="Your Sidedoor home">
@@ -571,7 +611,10 @@
       ["campaign", "content", "medium", "source"].forEach(function (k) { while (w[k] > 1 && build().length > room) w[k]--; });
       return build().length <= room ? build() + tail : plain;
     }
-    var links = document.querySelectorAll('a[href^="https://buy.stripe.com/"]');
+    // The offer banner's link (data-offer-link) is link 9, outside the numbered buttons, so their numbers stay.
+    var offerLink = document.querySelector("a[data-offer-link]");
+    if (offerLink) offerLink.href += (offerLink.href.indexOf("?") === -1 ? "?" : "&") + (keep.length ? keep.join("&") + "&" : "") + "client_reference_id=" + reference(9);
+    var links = document.querySelectorAll('a[href^="https://buy.stripe.com/"]:not([data-offer-link])');
     for (var n = 0; n < links.length; n++) {
       var ref = reference(n + 1);
       links[n].href += (links[n].href.indexOf("?") === -1 ? "?" : "&") + (keep.length ? keep.join("&") + "&" : "") + "client_reference_id=" + ref;
