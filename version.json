@@ -1,15 +1,15 @@
 {
-  "latest": "1.0.6",
+  "latest": "1.0.7",
   "download_url": "https://yoursidedoor.com/download.html",
-  "notes": "Sidedoor 1.0.6: replies no longer get stuck on small details of the AI's answer, and an offer to pass you on gets a short thank-you.",
+  "notes": "Sidedoor 1.0.7: no more needless human-check cards for forms that only show a \"protected by reCAPTCHA\" badge.",
   "mac": {
     "arm64": {
-      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.0.6/Sidedoor-mac-apple-silicon.zip",
-      "sha256": "b06dac041406236d3da560cb576e6f3b9fedf22960e077e02ce0bf274ff8f884"
+      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.0.7/Sidedoor-mac-apple-silicon.zip",
+      "sha256": "3e20bb2ac466d51a4e4dd43b660f68c0e0547b3baf4e5c6ea02555c93b25e426"
     },
     "x86_64": {
-      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.0.6/Sidedoor-mac-intel.zip",
-      "sha256": "015a72f23db65f8f0e1f0ad550dc30f1da1b365a7906dd2f60876d60004fbb33"
+      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.0.7/Sidedoor-mac-intel.zip",
+      "sha256": "98c432f3d0e8e5b4b41c07b610c1484e7f79734322523004c461d25a939f2312"
     }
   }
 }
