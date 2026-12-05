@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- The code from the phone after checkout (owner, 2026-12-05). It leads to a license key, so this page
+     loads nothing from anyone else: no tag manager, no analytics, no web fonts. The relay checks the code
+     and opens the computer page (download and setup steps). -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Set up Yoursidedoor on this computer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#f6f3ee; --surface:#fffdf9; --ink:#1c1a17; --muted:#5d5850; --line:#e2dcd2; --accent:#b4532a; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg:#151412; --surface:#1d1c19; --ink:#f1ede6; --muted:#aaa398; --line:#34312c; --accent:#e07a4b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:400 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width:520px; margin:0 auto; padding:64px 16px; }
+  h1 { font-family:Georgia, serif; font-weight:600; font-size:clamp(30px,6vw,40px); line-height:1.15; margin:0 0 24px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:24px; }
+  label { display:block; font-weight:600; margin-bottom:8px; }
+  input { width:100%; font:600 28px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing:.12em; text-transform:uppercase;
+    padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink); }
+  button { margin-top:16px; width:100%; font:600 17px/1 system-ui, sans-serif; padding:14px; border:0; border-radius:10px;
+    background:var(--accent); color:#fff; cursor:pointer; }
+  a { color:var(--accent); }
+  p { color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Enter the code from your phone</h1>
+  <form class="card" method="post" action="https://yoursidedoor-relay.fly.dev/go">
+    <label for="code">Code</label>
+    <input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" required autofocus>
+    <button type="submit">Continue</button>
+  </form>
+  <p><a href="https://yoursidedoor-relay.fly.dev/license/lost">Email me my key</a></p>
+</div>
+</body>
+</html>
