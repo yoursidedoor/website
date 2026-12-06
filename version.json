@@ -1,15 +1,15 @@
 {
-  "latest": "1.0.7",
+  "latest": "1.0.8",
   "download_url": "https://yoursidedoor.com/download.html",
-  "notes": "Sidedoor 1.0.7: no more needless human-check cards for forms that only show a \"protected by reCAPTCHA\" badge.",
+  "notes": "Sidedoor 1.0.8: a short thank-you, with no pitch, when a contact points you to their recruiting inbox. New installs also pick up their license key from checkout, with nothing to type.",
   "mac": {
     "arm64": {
-      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.0.7/Sidedoor-mac-apple-silicon.zip",
-      "sha256": "3e20bb2ac466d51a4e4dd43b660f68c0e0547b3baf4e5c6ea02555c93b25e426"
+      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.0.8/Sidedoor-mac-apple-silicon.zip",
+      "sha256": "7abb579d3098e86d53f4d6381f2bad47d3cf881017d34474277a321a198ed1e7"
     },
     "x86_64": {
-      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.0.7/Sidedoor-mac-intel.zip",
-      "sha256": "98c432f3d0e8e5b4b41c07b610c1484e7f79734322523004c461d25a939f2312"
+      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.0.8/Sidedoor-mac-intel.zip",
+      "sha256": "ffab57c50d3ac953d53989c61159751fb51a3a0e29746b3151f5c5b38bb16655"
     }
   }
 }
