@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><linearGradient id="mtop" gradientUnits="userSpaceOnUse" x1="150" y1="60" x2="330" y2="170"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F7F2EA"/></linearGradient>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="214 190 600 600"><defs><linearGradient id="mtop" gradientUnits="userSpaceOnUse" x1="150" y1="60" x2="330" y2="170"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F7F2EA"/></linearGradient>
 <linearGradient id="mleft" gradientUnits="userSpaceOnUse" x1="96" y1="120" x2="230" y2="360"><stop offset="0" stop-color="#F1E9DC"/><stop offset="1" stop-color="#DCCFBC"/></linearGradient>
 <linearGradient id="mright" gradientUnits="userSpaceOnUse" x1="270" y1="150" x2="420" y2="330"><stop offset="0" stop-color="#CDBDA6"/><stop offset="1" stop-color="#AC9A82"/></linearGradient>
 <linearGradient id="mld" gradientUnits="userSpaceOnUse" x1="136.0" y1="201.0" x2="208.0" y2="351.0"><stop offset="0" stop-color="#D7C9B4"/><stop offset="1" stop-color="#C2B39B"/></linearGradient>
