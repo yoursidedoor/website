@@ -1,15 +1,15 @@
 {
-  "latest": "1.0.8",
+  "latest": "1.0.9",
   "download_url": "https://yoursidedoor.com/download.html",
-  "notes": "Sidedoor 1.0.8: a short thank-you, with no pitch, when a contact points you to their recruiting inbox. New installs also pick up their license key from checkout, with nothing to type.",
+  "notes": "Sidedoor 1.0.9: the License key step takes the short code from your phone or our email, and can look for your key from checkout again.",
   "mac": {
     "arm64": {
-      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.0.8/Sidedoor-mac-apple-silicon.zip",
-      "sha256": "7abb579d3098e86d53f4d6381f2bad47d3cf881017d34474277a321a198ed1e7"
+      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.0.9/Sidedoor-mac-apple-silicon.zip",
+      "sha256": "bae31f3554db96b51701e208c8f4a62a8fdfe7f96754ca36e648016a1bcc5d14"
     },
     "x86_64": {
-      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.0.8/Sidedoor-mac-intel.zip",
-      "sha256": "ffab57c50d3ac953d53989c61159751fb51a3a0e29746b3151f5c5b38bb16655"
+      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.0.9/Sidedoor-mac-intel.zip",
+      "sha256": "46dbfad7e5a7eb9da24b2a65adaa79555c0b7343ccc425138c30e39a0d9c5f24"
     }
   }
 }
