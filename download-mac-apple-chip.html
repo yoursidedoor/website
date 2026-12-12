@@ -319,7 +319,8 @@
        Every Stripe link also gets a client_reference_id that records the click, in the form
        cta_<device>_<page>_<link number>_<utm_source>_<utm_content>_<utm_medium>_<utm_campaign>
        (device: m = phone or tablet, d = desktop; "none" when a value is missing), then, after an ad click,
-       __<gclid|gbraid|wbraid>-<click id> (the relay counts a trial it starts as a Google Ads conversion). Opening a Stripe link creates
+       __<gclid|gbraid|wbraid>-<click id> (the relay counts a trial it starts as a Google Ads conversion), and
+       after a Reddit ad click, __rdt-<click id> last (the relay reports a trial it starts to Reddit). Opening a Stripe link creates
        a Checkout Session, so every click shows up in Stripe, including people who never finish checkout. -->
   <script>
   (function () {
@@ -340,24 +341,38 @@
         click = aw ? "gclid-" + decodeURIComponent(aw[1]).split(".").slice(2).join(".") : ""; } catch (e) { click = ""; }
       if (!CLICK.test(click)) click = "";
     }
+    // Reddit's click id (rdt_cid) from the landing URL, kept for the visit the same way. One holding "__"
+    // is left out, so the relay can find it after the last "__rdt-".
+    function rdtOk(v) { return /^[A-Za-z0-9_-]{1,150}$/.test(v) && v.indexOf("__") === -1; }
+    var rdt = q.get("rdt_cid") || "";
+    if (!rdtOk(rdt)) rdt = "";
+    try { if (rdt) sessionStorage.setItem("sd_rdt", rdt); else rdt = sessionStorage.getItem("sd_rdt") || ""; } catch (e) {}
+    if (!rdtOk(rdt)) rdt = "";
     var ua = navigator.userAgent || "";
     var dev = ((navigator.userAgentData && navigator.userAgentData.mobile) || /Mobi|Android|iPhone|iPad|iPod/i.test(ua) ||
       (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua))) ? "m" : "d";
     function part(v, n) { return clean(v, n).replace(/_/g, "-") || "none"; }
     var page = clean(location.pathname.replace(/^\/+|\.html$/g, ""), 30) || "index";
-    // The click ID goes last, after "__" (the eight parts never hold "__"). The whole stays within Stripe's
-    // 200 characters: the utm parts are cut first (campaign, content, medium, then source, never below one
-    // character), never the click ID; when it still does not fit, the click ID is left out.
+    // The Google click ID goes after "__" (the eight parts never hold "__"), then the Reddit one after "__rdt-".
+    // The whole stays within Stripe's 200 characters: the utm parts are cut first (campaign, content, medium,
+    // then source, never below one character), never a click ID. When both do not fit, the Google one alone,
+    // else the Reddit one alone; when none fits, no click ID.
     function reference(link) {
-      var w = { source: 40, content: 60, medium: 30, campaign: 50 };
+      var w, room;
+      function widths() { w = { source: 40, content: 60, medium: 30, campaign: 50 }; }
       function build() {
         return ["cta", dev, part(page, 30), link, part(u.utm_source, w.source), part(u.utm_content, w.content),
           part(u.utm_medium, w.medium), part(u.utm_campaign, w.campaign)].join("_");
       }
-      var plain = build().slice(0, 200), tail = click ? "__" + click : "", room = 200 - tail.length;
-      if (!tail) return plain;
-      ["campaign", "content", "medium", "source"].forEach(function (k) { while (w[k] > 1 && build().length > room) w[k]--; });
-      return build().length <= room ? build() + tail : plain;
+      var google = click ? "__" + click : "", reddit = rdt ? "__rdt-" + rdt : "", tails = [google + reddit, google, reddit];
+      for (var t = 0; t < tails.length; t++) {
+        if (!tails[t]) continue;
+        widths(); room = 200 - tails[t].length;
+        ["campaign", "content", "medium", "source"].forEach(function (k) { while (w[k] > 1 && build().length > room) w[k]--; });
+        if (build().length <= room) return build() + tails[t];
+      }
+      widths();
+      return build().slice(0, 200);
     }
     // The offer banner's link (data-offer-link) is link 9, outside the numbered buttons, so their numbers stay.
     var offerLink = document.querySelector("a[data-offer-link]");
