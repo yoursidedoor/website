@@ -1,15 +1,15 @@
 {
-  "latest": "1.0.10",
+  "latest": "1.1.0",
   "download_url": "https://yoursidedoor.com/download.html",
-  "notes": "Sidedoor 1.0.10: add supporting documents that applications and messages can use, reopen closed conversations, and outreach that waits until a job is checked.",
+  "notes": "Yoursidedoor 1.1.0: Sidedoor is now Yoursidedoor; sign-ins happen on the site that asked, with a recovery step when they fail and their logs on Failures and logs; follow-ups when a conversation goes quiet after a reply.",
   "mac": {
     "arm64": {
-      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.0.10/Sidedoor-mac-apple-silicon.zip",
-      "sha256": "7f66a05fee27673aff5da2b4f2672493da3fd88132b17af74af978ac40f0d1bd"
+      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.1.0/Sidedoor-mac-apple-silicon.zip",
+      "sha256": "9256ac8dc619834efb5bcb25e85548d3ff969e1244a22113980b098548fefd22"
     },
     "x86_64": {
-      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.0.10/Sidedoor-mac-intel.zip",
-      "sha256": "707ad0811363c4689fe0600ee0dc513c1251b82c50fcce765f76fe6de7a4c938"
+      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.1.0/Sidedoor-mac-intel.zip",
+      "sha256": "8d0b082690e39559ddedbf17a2c2b40986f183c423bb267cd76be43f1e1d7842"
     }
   }
 }
