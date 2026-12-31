@@ -1,15 +1,15 @@
 {
-  "latest": "1.1.0",
+  "latest": "1.1.1",
   "download_url": "https://yoursidedoor.com/download.html",
-  "notes": "Yoursidedoor 1.1.0: Sidedoor is now Yoursidedoor; sign-ins happen on the site that asked, with a recovery step when they fail and their logs on Failures and logs; follow-ups when a conversation goes quiet after a reply.",
+  "notes": "Yoursidedoor 1.1.1: a sign-in is used right away, and Yoursidedoor signs in again by itself when a careers site has signed you out.",
   "mac": {
     "arm64": {
-      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.1.0/Sidedoor-mac-apple-silicon.zip",
-      "sha256": "9256ac8dc619834efb5bcb25e85548d3ff969e1244a22113980b098548fefd22"
+      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.1.1/Sidedoor-mac-apple-silicon.zip",
+      "sha256": "373626368d7c3fcb4c136c199500d3afcc2930222ad786d7802b3163c1b63035"
     },
     "x86_64": {
-      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.1.0/Sidedoor-mac-intel.zip",
-      "sha256": "8d0b082690e39559ddedbf17a2c2b40986f183c423bb267cd76be43f1e1d7842"
+      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.1.1/Sidedoor-mac-intel.zip",
+      "sha256": "8122e1f037f9506cebc8fa6a9b136c3bc324905f67b4dd3cbe2a67eceecd56f0"
     }
   }
 }
