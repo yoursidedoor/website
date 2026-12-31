@@ -1,15 +1,15 @@
 {
-  "latest": "1.1.1",
+  "latest": "1.1.2",
   "download_url": "https://yoursidedoor.com/download.html",
-  "notes": "Yoursidedoor 1.1.1: a sign-in is used right away, and Yoursidedoor signs in again by itself when a careers site has signed you out.",
+  "notes": "Yoursidedoor 1.1.2: follows your computer's time zone, gives each repeated form row its own answer, and Metrics counts every sign-in and the accounts Yoursidedoor created.",
   "mac": {
     "arm64": {
-      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.1.1/Sidedoor-mac-apple-silicon.zip",
-      "sha256": "373626368d7c3fcb4c136c199500d3afcc2930222ad786d7802b3163c1b63035"
+      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.1.2/Sidedoor-mac-apple-silicon.zip",
+      "sha256": "f667af99a9cefbfff7ed83639f6b328dd63fb5c9666d351fa17fde3817a0bd23"
     },
     "x86_64": {
-      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.1.1/Sidedoor-mac-intel.zip",
-      "sha256": "8122e1f037f9506cebc8fa6a9b136c3bc324905f67b4dd3cbe2a67eceecd56f0"
+      "url": "https://github.com/yoursidedoor/sidedoor/releases/download/v1.1.2/Sidedoor-mac-intel.zip",
+      "sha256": "609113b090d47dde3250a0baffcc23d587ed08e0f8477825837f0c1ffed78921"
     }
   }
 }
